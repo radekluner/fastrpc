@@ -46,6 +46,11 @@
 #include <stdio.h>
 #include <time.h>
 
+// strdupa is a GNU extension, provide fallback for macOS/BSD
+#ifndef strdupa
+#define strdupa(s) strcpy((char*)alloca(strlen(s) + 1), s)
+#endif
+
 #include <frpcmarshaller.h>
 #include <frpcwriter.h>
 #include <frpcunmarshaller.h>
@@ -60,6 +65,7 @@
 #include <frpclenerror.h>
 #include <frpcresponseerror.h>
 #include <frpc.h>
+#include <nonglibc.h>
 
 #include "fastrpcmodule.h"
 #include "pythonbuilder.h"

@@ -11,20 +11,43 @@ It's very simple to port project from xmlrpclib to fastrpc.
 The binary fastrpc package needs to be installed first.
 See the [installation instructions](../README.md#installation).
 
-[AUR package](https://aur.archlinux.org/packages/python-fastrpc-git/) is available for Arch Linux distribution. The package can be installed using setuptools for other platforms:
+[AUR package](https://aur.archlinux.org/packages/python-fastrpc-git/) is available for Arch Linux distribution. 
+
+### Building from source
+
+First, build the C++ library:
 
 ```bash
 git clone https://github.com/seznam/fastrpc.git
-cd fastrpc/python
+cd fastrpc
+mkdir build
+cd build
+meson setup ..
+ninja
+```
 
+Then build the Python extension. If libfastrpc is installed system-wide:
+
+```bash
+cd ../python
 sudo python setup.py install
 ```
 
-If you have `gcc` version less than 6.0, you need to pass flag `-std=c++11`:
+If building against a local (non-installed) libfastrpc build, you need to specify include and library paths:
 
+```bash
+cd ../python
+CXXFLAGS="-std=c++11 -I../src -I../build" \
+CFLAGS="-std=c++11 -I../src -I../build" \
+LDFLAGS="-L../build" \
+python setup.py build
+
+# For development/testing without install
+DYLD_LIBRARY_PATH=../build python setup.py test  # macOS
+LD_LIBRARY_PATH=../build python setup.py test     # Linux
 ```
-CXXFLAGS='-std=c++11' CFLAGS='-std=c++11' CPPFLAGS='-std=c++11' sudo python setup.py install
-```
+
+**Note:** C++11 support is required. Modern compilers enable this by default, but older GCC versions may need explicit `-std=c++11` flag.
 
 ## Usage
 

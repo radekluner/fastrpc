@@ -33,7 +33,7 @@
 
 // not a glibc :(
 
-#    ifdef __GNUC__
+#    if defined(__GNUC__) && !defined(__clang__)
 
 // GNU compiler => can use extension => just get definition of
 // TEMP_FAILURE_RETRY from glibc
@@ -48,7 +48,7 @@
          while (__result == -1L && errno == EINTR);			      \
          __result; }))
 #    else
-#        warning TEMP_FAILURE_RETRY is noop!
+// clang or other compilers - use simple fallback (no EINTR retry)
 #        define TEMP_FAILURE_RETRY(CALL) (CALL)
 #    endif
 #endif

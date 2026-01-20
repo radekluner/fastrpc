@@ -509,7 +509,7 @@ void printValue(const Value_t &value, long spaces ) {
         break;
 
     case Int_t::TYPE: {
-            printf("%ld\n", Int(value).getValue());
+            printf("%lld\n", Int(value).getValue());
         }
         break;
 

@@ -46,10 +46,11 @@
 #define STRERROR_PRE() char strErrBuff[256]
 #define ERRNO (errno)
 
-#ifdef SOLARIS
-#define STRERROR(e) ((strerror_r(e, strErrBuff, sizeof(strErrBuff)) == 0) ? strErrBuff : "")
-#else
+#if defined(WIN32)
 #define STRERROR(e) strerror_r(e, strErrBuff, sizeof(strErrBuff))
+#else
+// On POSIX systems (Linux, macOS, BSD, Solaris), strerror_r returns int
+#define STRERROR(e) ((strerror_r(e, strErrBuff, sizeof(strErrBuff)) == 0) ? strErrBuff : "")
 #endif
 
 #endif // FRPCSOCKETUNIX_H_

@@ -224,27 +224,33 @@ SimpleConnector_t::SimpleConnector_t(const URL_t &url, int connectTimeout,
                                      bool keepAlive)
     : Connector_t(url, connectTimeout, keepAlive)
 {
-    struct hostent h, *he;
-    char tmpbuf[1024];
     int errcode;
+    struct addrinfo hints;
+    struct addrinfo *result = nullptr;
+    char port[8] = {0};
 
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_flags = 0;
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
+    hints.ai_protocol = IPPROTO_TCP;
 
-#if (defined(sun) || defined(__sun)) && (defined(__SVR4) || defined(__svr4__))
-    he = gethostbyname_r(url.host.c_str(), &h, tmpbuf, 1024, &errcode);
-#else
-    gethostbyname_r(url.host.c_str(), &h, tmpbuf, 1024, &he, &errcode);
-#endif
+    snprintf(port, sizeof(port), "%u", url.port);
+    errcode = getaddrinfo(url.host.c_str(), port, &hints, &result);
 
-    if (!he) {
+    if (errcode != 0 || !result) {
         // oops
         throw HTTPError_t::format(HTTP_DNS,
                                   "Cannot resolve host '%s': <%d, %s>.",
                                   url.host.c_str(), errcode,
-                                  host_strerror(errcode));
+                                  gai_strerror(errcode));
     }
 
     // remember IP address
-    ipaddr = *reinterpret_cast<in_addr*>(he->h_addr_list[0]);
+    struct sockaddr_in* addr_in = reinterpret_cast<struct sockaddr_in*>(result->ai_addr);
+    ipaddr = addr_in->sin_addr;
+
+    freeaddrinfo(result);
 }
 
 SimpleConnector_t::~SimpleConnector_t() {}

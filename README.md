@@ -26,7 +26,26 @@ See [examples](https://github.com/seznam/fastrpc/tree/master/example) for learni
 
 ## Python
 
-See separate [instructions on how to install and use python library](python/README.md).
+The Python FastRPC library provides both client and server functionality compatible with xmlrpclib/xmlrpc.client.
+
+### Building Python Extension
+
+After building the C++ library, you can build the Python extension:
+
+```bash
+cd python
+
+# If libfastrpc is installed system-wide:
+sudo python setup.py install
+
+# If building against local build (not installed):
+CXXFLAGS="-std=c++11 -I../src -I../build" \
+CFLAGS="-std=c++11 -I../src -I../build" \
+LDFLAGS="-L../build" \
+python setup.py build
+```
+
+See separate [instructions on how to install and use python library](python/README.md) for more details.
 
 ## TypeScript/JavaScript
 
